@@ -30,6 +30,7 @@ hand. This document is the guide for doing that.
 |---|---|
 | Upstream branch | `iw/kill-multi-rtc` of https://github.com/ingowald/barney |
 | **Last upstream commit that is ported** | `0100cb9c` ("Merge branch 'iw/kill-multi-rtc'...") |
+| Later commits, checked, nothing to port | `3da01e7e` (CUDA-only BVH build; `rtcore/vulkan/Group.cpp` already skips empty geometries) |
 
 Update the commit above whenever newer upstream changes have been ported. It is
 the starting point for the next port.
@@ -93,6 +94,9 @@ Compare to `git submodule status submodules/vulkanite` if in doubt.
 ## Porting new upstream changes
 
 ### 1. Merge, and see what changed
+
+`scripts/check-upstream-device-code.sh` lists all upstream commits since the one in
+the table above that touch files with device code. Run it before merging.
 
 ```sh
 SYNC=0100cb9c      # from the table above
