@@ -45,9 +45,8 @@ from it, and this repository and barney-metal have to get whatever is added ther
   Nothing does this automatically.
 - Commits on `iw/kill-multi-rtc` only matter once they are on `iw/pynari-wheels`.
 - `pynari-vulkan` wheels get built from `main` here, and pynari refers to
-  `barney_vulkan::` by name. With `BARNEY_ANARI_LIBRARY_NAME=barney_vkn` that
-  namespace is `barney_vkn_vulkan`, and pynari does not link. Resolve that before
-  such a commit gets to `main`.
+  `barney_vulkan::` by name. So `BARNEY_ANARI_LIBRARY_NAME` has to stay `barney`
+  here, even though `iw/vulkan` defaults to `barney_vkn`.
 
 ## Also keep in sync with upstream's `iw/vulkan` branch
 

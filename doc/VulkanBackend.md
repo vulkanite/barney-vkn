@@ -19,14 +19,17 @@ repository is the native CUDA one (`BARNEY_BACKEND_CUDA`, off by default), which
 is kept as the reference to compare vulkan to. Upstream's OptiX, CPU, HIP, and
 HIPRT backends were removed here.
 
-The ANARI library that apps load is called **`barney_vkn`**
-(`ANARI_LIBRARY=barney_vkn`, file `libanari_library_barney_vkn.so`) instead of
-`barney`, so that it can be installed next to a regular barney. That name is
-set by the cmake variable `BARNEY_ANARI_LIBRARY_NAME`. All C++ namespaces start
-with it, too (`BARNEY_NS` is `barney_vkn_vulkan`, `BARNEY_LIBRARY_NAME` is
-`barney_vkn`), so that one app can load both. So never write `barney::` or
-`barney_vulkan::` in code; use those macros. The single-backend
-libraries keep their names (`barney_vulkan`, `barney_cuda`, ...).
+The ANARI library that apps load is called `barney`, as in upstream. The cmake
+variable `BARNEY_ANARI_LIBRARY_NAME` changes that: with
+`-DBARNEY_ANARI_LIBRARY_NAME=barney_vkn` it is `barney_vkn`
+(`ANARI_LIBRARY=barney_vkn`), and can be installed next to a regular barney. All
+C++ namespaces start with that name, too (`BARNEY_NS`, `BARNEY_LIBRARY_NAME`), so
+never write `barney::` or `barney_vulkan::` in code; use those macros. The
+single-backend libraries (`barney_vulkan`, `barney_cuda`) always keep their names.
+
+**The default has to stay `barney`**, because pynari refers to `barney_vulkan::` by
+name. Upstream's `iw/vulkan` defaults to `barney_vkn`, so watch out for that when
+merging it.
 
 The CUDA backend, and all upstream ones, compile the same `.cu`/`.h` files. Slang cannot do that, so
 **this backend has its own copy of all device code**, in `barney/native/slang/`.

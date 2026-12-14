@@ -17,12 +17,13 @@ option(BARNEY_MPI            "Enable MPI Support"          OFF)
 # this uses an installed vulkanite instead
 option(BARNEY_USE_SYSTEM_VULKANITE "Use system vulkanite for the vulkan backend" OFF)
 
-# name under which apps load the (multi-backend) anari library. On this
-# branch that is not just 'barney', so that it can be installed next to
-# a regular barney without replacing that. This is also what all C++
-# namespaces start with (eg, barney_vkn_vulkan), so that an app can load
-# both at the same time. Has to be a valid C identifier.
-set(BARNEY_ANARI_LIBRARY_NAME "barney_vkn" CACHE STRING
+# name under which apps load the (multi-backend) anari library. This is
+# also what all C++ namespaces start with (eg, barney_vulkan). Set this to
+# something else (eg, barney_vkn) to install next to a regular barney, and
+# to be able to load both into the same app. Upstream's iw/vulkan defaults
+# to barney_vkn, but here this MUST default to 'barney': pynari refers to
+# barney_vulkan:: by name. Has to be a valid C identifier.
+set(BARNEY_ANARI_LIBRARY_NAME "barney" CACHE STRING
   "Name of the installed multi-backend ANARI library")
 
 option(BARNEY_BUILD_BSDF_TESTS "Build numerical packed BSDF quality tests" OFF)
