@@ -37,7 +37,7 @@ from it, and this repository and barney-metal have to get whatever is added ther
 |---|---|
 | wheel branch | `iw/pynari-wheels` of https://github.com/ingowald/barney, created from `iw/kill-multi-rtc` at `1f728a9c` |
 | barney-vulkan | https://github.com/vulkanite/barney-vkn, branch `main` |
-| barney-metal | branch `iw/metal` of https://github.com/ingowald/barney (its main branch; there is no separate repository) |
+| barney-metal | https://github.com/ingowald/barney-metal, branch `main` (until 2026-12-13: branch `iw/metal` of ingowald/barney) |
 | pynari | https://github.com/ingowald/pynari, branch `main` |
 
 - When working in this repository, check for new commits there with
@@ -53,7 +53,7 @@ from it, and this repository and barney-metal have to get whatever is added ther
 
 All work on the Vulkan backend is done in this repository, on `main`. Do not use
 the `iw/vulkan` branch of ingowald/barney: it is obsolete, everything on it is in
-here, and it is going to be deleted. barney-metal takes slang changes from here.
+here, and it was deleted on 2026-12-13. barney-metal takes slang changes from here.
 
 ## Device code changes made here
 
