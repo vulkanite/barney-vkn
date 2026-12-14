@@ -37,7 +37,7 @@ hand. This document is the guide for doing that.
 
 | | |
 |---|---|
-| Upstream branch | `iw/kill-multi-rtc` of https://github.com/ingowald/barney |
+| Upstream branch | `iw/pynari-wheels` of https://github.com/ingowald/barney (until 2026-12-13: `iw/kill-multi-rtc`, which it was created from at `1f728a9c`) |
 | **Last upstream commit that is ported** | `0100cb9c` ("Merge branch 'iw/kill-multi-rtc'...") |
 | Later commits, checked, nothing to port | `3da01e7e` (CUDA-only BVH build; `rtcore/vulkan/Group.cpp` already skips empty geometries) |
 
@@ -123,8 +123,8 @@ the table above that touch files with device code. Run it before merging.
 SYNC=0100cb9c      # from the table above
 git remote add upstream https://github.com/ingowald/barney   # once
 git fetch upstream
-git log --oneline $SYNC..upstream/iw/kill-multi-rtc
-git merge upstream/iw/kill-multi-rtc
+git log --oneline $SYNC..upstream/iw/pynari-wheels
+git merge upstream/iw/pynari-wheels
 ```
 
 Upstream changes to the backends that were removed here show up as
@@ -135,7 +135,7 @@ ANARI layer, ...) is shared, so that comes in with the merge. What is left is
 the device code:
 
 ```sh
-git diff $SYNC..upstream/iw/kill-multi-rtc -- barney/native barney/rtcore
+git diff $SYNC..upstream/iw/pynari-wheels -- barney/native barney/rtcore
 ```
 
 ### 2. Port each changed piece of device code
@@ -233,7 +233,7 @@ base is what says which commits are already in here.
 - That branch still has the backends that were removed here. Resolve "deleted by
   us" conflicts with `git rm`, and drop code for OptiX, CPU, HIP, and HIPRT from
   other conflicts.
-- If it merged and ported newer commits of `iw/kill-multi-rtc`, then its copy of
+- If it merged and ported newer commits of `iw/pynari-wheels`, then its copy of
   this document has a newer sync commit. Take that over, after checking that the
   port is complete.
 - Then do the same [checks](#3-check) as for any other port.

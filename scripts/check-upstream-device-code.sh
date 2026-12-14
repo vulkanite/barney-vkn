@@ -22,7 +22,7 @@ sync="${1:-$(sed -n 's/^| \*\*Last upstream commit that is ported\*\* | `\([0-9a
 upstreams=(
   "nvidia   https://github.com/NVIDIA/barney   main"
   "ingowald https://github.com/ingowald/barney main"
-  "ingowald https://github.com/ingowald/barney iw/kill-multi-rtc"
+  "ingowald https://github.com/ingowald/barney iw/pynari-wheels"
   "ingowald https://github.com/ingowald/barney iw/vulkan"
 )
 # everything that has a slang counterpart, or is shared with one

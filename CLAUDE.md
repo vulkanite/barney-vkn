@@ -26,6 +26,29 @@ forgotten**:
    Commits after it that need no port go into the same table, so that nobody
    has to check them again.
 
+## Follow `iw/pynari-wheels`
+
+The upstream branch that `main` follows is **`iw/pynari-wheels`** of
+https://github.com/ingowald/barney. It replaces `iw/kill-multi-rtc`, which it was
+created from at `1f728a9c`. The regular linux and windows pynari wheels get built
+from it, and this repository and barney-metal have to get whatever is added there:
+
+| Called | Is |
+|---|---|
+| wheel branch | `iw/pynari-wheels` of https://github.com/ingowald/barney, created from `iw/kill-multi-rtc` at `1f728a9c` |
+| barney-vulkan | https://github.com/vulkanite/barney-vkn, branch `main` |
+| barney-metal | branch `iw/metal` of https://github.com/ingowald/barney (its main branch; there is no separate repository) |
+| pynari | https://github.com/ingowald/pynari, branch `main` |
+
+- When working in this repository, check for new commits there with
+  `scripts/check-upstream-device-code.sh`, and tell the user if there are any.
+  Nothing does this automatically.
+- Commits on `iw/kill-multi-rtc` only matter once they are on `iw/pynari-wheels`.
+- `pynari-vulkan` wheels get built from `main` here, and pynari refers to
+  `barney_vulkan::` by name. With `BARNEY_ANARI_LIBRARY_NAME=barney_vkn` that
+  namespace is `barney_vkn_vulkan`, and pynari does not link. Resolve that before
+  such a commit gets to `main`.
+
 ## Also keep in sync with upstream's `iw/vulkan` branch
 
 Changes on the `iw/vulkan` branch of https://github.com/ingowald/barney have to
