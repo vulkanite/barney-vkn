@@ -26,4 +26,14 @@ forgotten**:
    Commits after it that need no port go into the same table, so that nobody
    has to check them again.
 
-The same goes for changes to C++ device code that are made in this repository.
+## Also keep in sync with upstream's `iw/vulkan` branch
+
+Changes on the `iw/vulkan` branch of https://github.com/ingowald/barney have to
+come into this repository as well. All of them, not only device code. The script
+above also lists what is not merged yet. Merge following "Merging `iw/vulkan`" in
+`doc/VulkanBackend.md`. Its slang code comes with the merge, but still check that
+no C++ device code changed without its slang counterpart.
+
+## Device code changes made here
+
+Porting to slang, as above, is also needed for changes to C++ device code that are made in this repository.

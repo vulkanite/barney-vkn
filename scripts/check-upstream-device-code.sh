@@ -8,7 +8,7 @@
 #
 # usage: check-upstream-device-code.sh [<sync commit>]
 #   default is the "Last upstream commit that is ported" in that document
-# exit code: 0 nothing to port, 1 there are changes to port, 2 error
+# exit code: 0 nothing to do, 1 there are changes to port or merge, 2 error
 set -euo pipefail
 trap 'echo "error: check did not complete" >&2; exit 2' ERR
 cd "$(git rev-parse --show-toplevel)"
@@ -16,11 +16,14 @@ cd "$(git rev-parse --show-toplevel)"
 sync="${1:-$(sed -n 's/^| \*\*Last upstream commit that is ported\*\* | `\([0-9a-f]*\)`.*/\1/p' doc/VulkanBackend.md)}"
 [[ -n "$sync" ]] || { echo "error: no sync commit in doc/VulkanBackend.md" >&2; exit 2; }
 
-# name, repository, branch
+# name, repository, branch. iw/vulkan is special: it already has slang code, and
+# gets merged as a whole. So for that one this lists all commits that are not
+# merged yet, including those that do not affect device code
 upstreams=(
   "nvidia   https://github.com/NVIDIA/barney   main"
   "ingowald https://github.com/ingowald/barney main"
   "ingowald https://github.com/ingowald/barney iw/kill-multi-rtc"
+  "ingowald https://github.com/ingowald/barney iw/vulkan"
 )
 # everything that has a slang counterpart, or is shared with one
 paths=(barney/native barney/rtcore submodules/cuBQL submodules/owl 3rdParty/nanovdb)
@@ -41,6 +44,16 @@ for u in "${upstreams[@]}"; do
   ref="refs/upstream/$name/$branch"
   git fetch -q --no-tags --no-recurse-submodules "$url" "+refs/heads/$branch:$ref"
   git cat-file -e "$sync^{commit}"
+  if [[ "$branch" == iw/vulkan ]]; then
+    echo "=== $url $branch ($(git rev-parse --short "$ref")), not merged yet"
+    if [[ -n "$(git rev-list -n 1 "HEAD..$ref")" ]]; then
+      found=1
+      git log --reverse --shortstat --format='%h %ad %s' --date=short "HEAD..$ref"
+    else
+      echo "everything is merged"
+    fi
+    continue
+  fi
   echo "=== $url $branch ($(git rev-parse --short "$ref")), since $sync"
   commits=$(git rev-list --reverse --no-merges "$sync..$ref" -- "${paths[@]}")
   any=0

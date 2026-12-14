@@ -19,6 +19,15 @@ repository is the native CUDA one (`BARNEY_BACKEND_CUDA`, off by default), which
 is kept as the reference to compare vulkan to. Upstream's OptiX, CPU, HIP, and
 HIPRT backends were removed here.
 
+The ANARI library that apps load is called **`barney_vkn`**
+(`ANARI_LIBRARY=barney_vkn`, file `libanari_library_barney_vkn.so`) instead of
+`barney`, so that it can be installed next to a regular barney. That name is
+set by the cmake variable `BARNEY_ANARI_LIBRARY_NAME`. All C++ namespaces start
+with it, too (`BARNEY_NS` is `barney_vkn_vulkan`, `BARNEY_LIBRARY_NAME` is
+`barney_vkn`), so that one app can load both. So never write `barney::` or
+`barney_vulkan::` in code; use those macros. The single-backend
+libraries keep their names (`barney_vulkan`, `barney_cuda`, ...).
+
 The CUDA backend, and all upstream ones, compile the same `.cu`/`.h` files. Slang cannot do that, so
 **this backend has its own copy of all device code**, in `barney/native/slang/`.
 Any upstream change to device code therefore has to be ported by
@@ -31,6 +40,18 @@ hand. This document is the guide for doing that.
 | Upstream branch | `iw/kill-multi-rtc` of https://github.com/ingowald/barney |
 | **Last upstream commit that is ported** | `0100cb9c` ("Merge branch 'iw/kill-multi-rtc'...") |
 | Later commits, checked, nothing to port | `3da01e7e` (CUDA-only BVH build; `rtcore/vulkan/Group.cpp` already skips empty geometries) |
+
+This repository also follows a second branch of the same upstream, **`iw/vulkan`**.
+That is where this backend gets developed inside the full barney, so it already
+comes with its slang code:
+
+| | |
+|---|---|
+| Branch to merge | `iw/vulkan` of https://github.com/ingowald/barney |
+| Merged up to | whatever `git merge-base HEAD upstream/iw/vulkan` says |
+
+Changes there have to get merged into this repository as well; see
+[merging `iw/vulkan`](#merging-iwvulkan).
 
 Update the commit above whenever newer upstream changes have been ported. It is
 the starting point for the next port.
@@ -195,6 +216,27 @@ surfaces; the current images do not, on any backend.
 ### 4. Update the sync commit
 
 ...in the table at the top, in the same commit as the port.
+
+## Merging `iw/vulkan`
+
+```sh
+git fetch upstream
+git log --oneline HEAD..upstream/iw/vulkan
+git merge upstream/iw/vulkan
+```
+
+Always do a real merge (no squash, rebase, or cherry-pick), because git's merge
+base is what says which commits are already in here.
+
+- Slang changes come in with the merge. Still read the diff: if a commit changes
+  C++ device code without its slang counterpart, then port it as above.
+- That branch still has the backends that were removed here. Resolve "deleted by
+  us" conflicts with `git rm`, and drop code for OptiX, CPU, HIP, and HIPRT from
+  other conflicts.
+- If it merged and ported newer commits of `iw/kill-multi-rtc`, then its copy of
+  this document has a newer sync commit. Take that over, after checking that the
+  port is complete.
+- Then do the same [checks](#3-check) as for any other port.
 
 ## File map
 

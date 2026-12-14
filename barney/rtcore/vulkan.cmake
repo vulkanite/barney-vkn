@@ -1,3 +1,8 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Ingo Wald
+#
+# Created, with assistance from Claude, from files that came with the
+# following original copyright:
+#
 # SPDX-FileCopyrightText: Copyright (c) 2025-2026 NVIDIA
 # CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0
@@ -121,7 +126,7 @@ function(rtc_build_device_sources libname)
       OUTPUT ${cpp}
       COMMAND ${CMAKE_COMMAND}
         -DINPUT=${spv} -DOUTPUT=${cpp} -DNAME=${name}
-        -DNAMESPACE=barney_${backend}
+        -DNAMESPACE=${BARNEY_ANARI_LIBRARY_NAME}_${backend}
         -P ${vulkan_dir}/embedSpirv.cmake
       DEPENDS ${spv} ${vulkan_dir}/embedSpirv.cmake
       COMMENT "Embedding slang device code ${src}"
