@@ -28,8 +28,7 @@ never write `barney::` or `barney_vulkan::` in code; use those macros. The
 single-backend libraries (`barney_vulkan`, `barney_cuda`) always keep their names.
 
 **The default has to stay `barney`**, because pynari refers to `barney_vulkan::` by
-name. Upstream's `iw/vulkan` defaults to `barney_vkn`, so watch out for that when
-merging it.
+name.
 
 The CUDA backend, and all upstream ones, compile the same `.cu`/`.h` files. Slang cannot do that, so
 **this backend has its own copy of all device code**, in `barney/native/slang/`.
@@ -41,20 +40,12 @@ hand. This document is the guide for doing that.
 | | |
 |---|---|
 | Upstream branch | `iw/pynari-wheels` of https://github.com/ingowald/barney (until 2026-12-13: `iw/kill-multi-rtc`, which it was created from at `1f728a9c`) |
-| **Last upstream commit that is ported** | `0100cb9c` ("Merge branch 'iw/kill-multi-rtc'...") |
+| **Last upstream commit that is ported** | `1f728a9c` ("geometry: fix several bugs in spheres, ..."); it is also merged |
 | Later commits, checked, nothing to port | `3da01e7e` (CUDA-only BVH build; `rtcore/vulkan/Group.cpp` already skips empty geometries) |
 
-This repository also follows a second branch of the same upstream, **`iw/vulkan`**.
-That is where this backend gets developed inside the full barney, so it already
-comes with its slang code:
-
-| | |
-|---|---|
-| Branch to merge | `iw/vulkan` of https://github.com/ingowald/barney |
-| Merged up to | whatever `git merge-base HEAD upstream/iw/vulkan` says |
-
-Changes there have to get merged into this repository as well; see
-[merging `iw/vulkan`](#merging-iwvulkan).
+All work on this backend happens in this repository. It used to be developed on
+the `iw/vulkan` branch of upstream; that is obsolete, and everything on it is in
+here.
 
 Update the commit above whenever newer upstream changes have been ported. It is
 the starting point for the next port.
@@ -123,7 +114,7 @@ Compare to `git submodule status submodules/vulkanite` if in doubt.
 the table above that touch files with device code. Run it before merging.
 
 ```sh
-SYNC=0100cb9c      # from the table above
+SYNC=1f728a9c      # from the table above
 git remote add upstream https://github.com/ingowald/barney   # once
 git fetch upstream
 git log --oneline $SYNC..upstream/iw/pynari-wheels
@@ -220,27 +211,6 @@ surfaces; the current images do not, on any backend.
 
 ...in the table at the top, in the same commit as the port.
 
-## Merging `iw/vulkan`
-
-```sh
-git fetch upstream
-git log --oneline HEAD..upstream/iw/vulkan
-git merge upstream/iw/vulkan
-```
-
-Always do a real merge (no squash, rebase, or cherry-pick), because git's merge
-base is what says which commits are already in here.
-
-- Slang changes come in with the merge. Still read the diff: if a commit changes
-  C++ device code without its slang counterpart, then port it as above.
-- That branch still has the backends that were removed here. Resolve "deleted by
-  us" conflicts with `git rm`, and drop code for OptiX, CPU, HIP, and HIPRT from
-  other conflicts.
-- If it merged and ported newer commits of `iw/pynari-wheels`, then its copy of
-  this document has a newer sync commit. Take that over, after checking that the
-  port is complete.
-- Then do the same [checks](#3-check) as for any other port.
-
 ## File map
 
 Paths on the left are relative to `barney/native/`, those on the right to
@@ -322,11 +292,11 @@ These are where to expect merge conflicts:
 The github workflows build vulkan on Ubuntu 26.04, and CUDA on Ubuntu and
 Windows. Nothing builds vulkan on Windows.
 
-`barney/anari/json/vulkan/` is a copy of upstream's `json/cpu/`, minus everything
-related to denoising. If upstream changes those files for the other backends, do the
-same for vulkan, then build with `-DBARNEY_AUTO_GENERATE_QUERIES=ON`, and copy
-the `generated_queries.{h,cpp}` that this writes into the build directory to
-`barney/anari/pre_generated_queries/vulkan/`.
+`barney/anari/json/barney_device.json` and `barney/anari/Extensions.cpp` are the
+same as upstream's, minus everything related to denoising, because neither vulkan
+nor CUDA can denoise. After changing them, or merging changes to them, run
+`scripts/generate_anari_queries.py <anari>/share/anari/code_gen` to update
+`barney/anari/generated_queries/`. The build does not do that.
 
 ## How it works
 

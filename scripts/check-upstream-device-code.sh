@@ -16,14 +16,11 @@ cd "$(git rev-parse --show-toplevel)"
 sync="${1:-$(sed -n 's/^| \*\*Last upstream commit that is ported\*\* | `\([0-9a-f]*\)`.*/\1/p' doc/VulkanBackend.md)}"
 [[ -n "$sync" ]] || { echo "error: no sync commit in doc/VulkanBackend.md" >&2; exit 2; }
 
-# name, repository, branch. iw/vulkan is special: it already has slang code, and
-# gets merged as a whole. So for that one this lists all commits that are not
-# merged yet, including those that do not affect device code
+# name, repository, branch
 upstreams=(
   "nvidia   https://github.com/NVIDIA/barney   main"
   "ingowald https://github.com/ingowald/barney main"
   "ingowald https://github.com/ingowald/barney iw/pynari-wheels"
-  "ingowald https://github.com/ingowald/barney iw/vulkan"
 )
 # everything that has a slang counterpart, or is shared with one
 paths=(barney/native barney/rtcore submodules/cuBQL submodules/owl 3rdParty/nanovdb)
@@ -44,17 +41,12 @@ for u in "${upstreams[@]}"; do
   ref="refs/upstream/$name/$branch"
   git fetch -q --no-tags --no-recurse-submodules "$url" "+refs/heads/$branch:$ref"
   git cat-file -e "$sync^{commit}"
-  if [[ "$branch" == iw/vulkan ]]; then
-    echo "=== $url $branch ($(git rev-parse --short "$ref")), not merged yet"
-    if [[ -n "$(git rev-list -n 1 "HEAD..$ref")" ]]; then
-      found=1
-      git log --reverse --shortstat --format='%h %ad %s' --date=short "HEAD..$ref"
-    else
-      echo "everything is merged"
-    fi
-    continue
-  fi
   echo "=== $url $branch ($(git rev-parse --short "$ref")), since $sync"
+  if [[ "$branch" == iw/pynari-wheels ]]; then
+    # this one has to get merged completely, including host code
+    unmerged=$(git log --reverse --no-merges --format='    %h %ad %s' --date=short "HEAD..$ref")
+    if [[ -n "$unmerged" ]]; then found=1; echo "not merged yet:"; echo "$unmerged"; fi
+  fi
   commits=$(git rev-list --reverse --no-merges "$sync..$ref" -- "${paths[@]}")
   any=0
   for c in $commits; do

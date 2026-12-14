@@ -20,9 +20,8 @@ option(BARNEY_USE_SYSTEM_VULKANITE "Use system vulkanite for the vulkan backend"
 # name under which apps load the (multi-backend) anari library. This is
 # also what all C++ namespaces start with (eg, barney_vulkan). Set this to
 # something else (eg, barney_vkn) to install next to a regular barney, and
-# to be able to load both into the same app. Upstream's iw/vulkan defaults
-# to barney_vkn, but here this MUST default to 'barney': pynari refers to
-# barney_vulkan:: by name. Has to be a valid C identifier.
+# to be able to load both into the same app. This MUST default to 'barney',
+# because pynari refers to barney_vulkan:: by name. Has to be a valid C identifier.
 set(BARNEY_ANARI_LIBRARY_NAME "barney" CACHE STRING
   "Name of the installed multi-backend ANARI library")
 
@@ -87,14 +86,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED  TRUE)
 set(CMAKE_CXX_VISIBILITY_PRESET  hidden)
 set(CMAKE_CUDA_VISIBILITY_PRESET hidden)
 
-find_package(anari 0.15.0 COMPONENTS code_gen)
-
-find_package(Python3 COMPONENTS Interpreter)
-option(BARNEY_AUTO_GENERATE_QUERIES "auto-generate the anari device queries"
-  ${Python3_FOUND})
-#if (BARNEY_AUTO_GENERATE_QUERIES)
-#  find_package(Python3 REQUIRED COMPONENTS Interpreter)
-#endif()
+find_package(anari 0.15.0)
 
 set(BARNEY_PLUGIN_DIRS "" CACHE STRING "List of barney external plugin directories")
 mark_as_advanced(BARNEY_PLUGIN_DIRS)

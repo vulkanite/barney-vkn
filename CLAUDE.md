@@ -45,16 +45,15 @@ from it, and this repository and barney-metal have to get whatever is added ther
   Nothing does this automatically.
 - Commits on `iw/kill-multi-rtc` only matter once they are on `iw/pynari-wheels`.
 - `pynari-vulkan` wheels get built from `main` here, and pynari refers to
-  `barney_vulkan::` by name. So `BARNEY_ANARI_LIBRARY_NAME` has to stay `barney`
-  here, even though `iw/vulkan` defaults to `barney_vkn`.
+  `barney_vulkan::` by name. So `BARNEY_ANARI_LIBRARY_NAME` has to stay `barney`.
+- Always do a real merge (no squash, rebase, or cherry-pick), so that `git log`
+  shows what is still missing. All host code has to come in, not only device code.
 
-## Also keep in sync with upstream's `iw/vulkan` branch
+## Vulkan work happens here
 
-Changes on the `iw/vulkan` branch of https://github.com/ingowald/barney have to
-come into this repository as well. All of them, not only device code. The script
-above also lists what is not merged yet. Merge following "Merging `iw/vulkan`" in
-`doc/VulkanBackend.md`. Its slang code comes with the merge, but still check that
-no C++ device code changed without its slang counterpart.
+All work on the Vulkan backend is done in this repository, on `main`. Do not use
+the `iw/vulkan` branch of ingowald/barney: it is obsolete, everything on it is in
+here, and it is going to be deleted. barney-metal takes slang changes from here.
 
 ## Device code changes made here
 
